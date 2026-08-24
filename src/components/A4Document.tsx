@@ -1,5 +1,4 @@
 import { ChevronRight, Moon, CalendarDays, Clock, Users, Hash } from "lucide-react";
-import skylineAsset from "@/assets/skyline.png.asset.json";
 import { DocFooter, DocHero, DocRunningHead } from "@/components/DocumentChrome";
 import {
   dayDateLabel,
@@ -131,7 +130,7 @@ export function A4Document({ itinerary }: { itinerary: Itinerary }) {
                       <span className="etc-closing-sub">CEYLON TOURS</span>
                     </div>
                     <div className="etc-skyline">
-                      <img src={skylineAsset.url} alt="" />
+                      <img src="/skyline.png" alt="" />
                     </div>
                   </div>
                 </div>
