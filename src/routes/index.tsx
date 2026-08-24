@@ -24,7 +24,6 @@ import {
   invoiceTotals,
   money,
   normalizeItinerary,
-  sampleItinerary,
   tourDuration,
   tourPeriod,
   uid,
@@ -58,15 +57,15 @@ export const Route = createFileRoute("/")({
 });
 
 function loadAll(): Itinerary[] {
-  if (typeof window === "undefined") return [sampleItinerary()];
+  if (typeof window === "undefined") return [emptyItinerary()];
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [sampleItinerary()];
+    if (!raw) return [emptyItinerary()];
     const parsed = JSON.parse(raw) as Itinerary[];
-    if (!Array.isArray(parsed) || parsed.length === 0) return [sampleItinerary()];
+    if (!Array.isArray(parsed) || parsed.length === 0) return [emptyItinerary()];
     return parsed.map(normalizeItinerary);
   } catch {
-    return [sampleItinerary()];
+    return [emptyItinerary()];
   }
 }
 
@@ -74,7 +73,7 @@ type PreviewView = "itinerary" | "invoice";
 
 function Studio() {
   const [hydrated, setHydrated] = useState(false);
-  const [itineraries, setItineraries] = useState<Itinerary[]>(() => [sampleItinerary()]);
+  const [itineraries, setItineraries] = useState<Itinerary[]>(() => [emptyItinerary()]);
   const [activeId, setActiveId] = useState<string>(() => "");
   const [zoom, setZoom] = useState(0.55);
   const [view, setView] = useState<PreviewView>("itinerary");
@@ -167,13 +166,32 @@ function Studio() {
     if (!window.confirm(`Delete "${active.tourName}"? This cannot be undone.`)) return;
     setItineraries((list) => {
       const next = list.filter((i) => i.id !== active.id);
-      const result = next.length > 0 ? next : [sampleItinerary()];
+      const result = next.length > 0 ? next : [emptyItinerary()];
       setActiveId(result[0]!.id);
       return result;
     });
   };
 
+  // The browser's print-to-PDF dialog uses document.title as the file name.
+  const exportPdf = () => {
+    const base =
+      (view === "invoice"
+        ? active.invoice.billTo || active.clientName
+        : active.clientName) || active.tourName || "Itinerary";
+    const safe = base.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+    const previous = document.title;
+    document.title = safe;
+    const restore = () => {
+      document.title = previous;
+      window.removeEventListener("afterprint", restore);
+    };
+    window.addEventListener("afterprint", restore);
+    window.print();
+    window.setTimeout(restore, 1000);
+  };
+
   const updateInvoice = (patch: Partial<Invoice>) => update({ invoice: { ...active.invoice, ...patch } });
+
 
   const updateLine = (id: string, patch: Partial<InvoiceLine>) =>
     updateInvoice({
@@ -285,10 +303,11 @@ function Studio() {
           </label>
           <button
             className="etc-btn-primary ml-auto border-gold bg-gold text-navy lg:ml-0"
-            onClick={() => window.print()}
+            onClick={exportPdf}
           >
             <Printer className="h-4 w-4" /> Export PDF
           </button>
+
         </div>
       </header>
 

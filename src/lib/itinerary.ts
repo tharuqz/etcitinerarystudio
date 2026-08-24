@@ -349,19 +349,13 @@ export function defaultInvoice(reference = "ETC-0000X1"): Invoice {
     lines: [
       {
         id: uid(),
-        description: "Private tour package — per person",
-        note: "Accommodation on half board, private air-conditioned vehicle with chauffeur guide, all transfers and entrance coordination.",
-        qty: 2,
-        unitPrice: 1450,
-      },
-      {
-        id: uid(),
-        description: "Safari & experience supplements",
-        note: "Yala and Wilpattu 4x4 jeep safaris, scenic train reservation, village experience.",
+        description: "",
+        note: "",
         qty: 1,
-        unitPrice: 420,
+        unitPrice: 0,
       },
     ],
+
     discount: 0,
     taxRate: 0,
     depositPaid: 0,
