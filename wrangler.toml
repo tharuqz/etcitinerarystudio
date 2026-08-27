@@ -1,0 +1,18 @@
+name = "ettc-itinerary-studio"
+main = ".output/server/index.mjs"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = ".output/public"
+binding = "ASSETS"
+
+# Public (RLS-protected) Supabase config. Replace with YOUR project's values,
+# or set them in the Cloudflare dashboard under Settings > Variables.
+[vars]
+VITE_SUPABASE_URL = "https://YOUR-PROJECT.supabase.co"
+VITE_SUPABASE_PUBLISHABLE_KEY = "YOUR_PUBLISHABLE_OR_ANON_KEY"
+SUPABASE_URL = "https://YOUR-PROJECT.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "YOUR_PUBLISHABLE_OR_ANON_KEY"
+# Secrets (never put these in [vars]):
+#   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
