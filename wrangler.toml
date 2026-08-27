@@ -7,12 +7,9 @@ compatibility_flags = ["nodejs_compat"]
 directory = ".output/public"
 binding = "ASSETS"
 
-# Public (RLS-protected) Supabase config. Replace with YOUR project's values,
-# or set them in the Cloudflare dashboard under Settings > Variables.
-[vars]
-VITE_SUPABASE_URL = "https://YOUR-PROJECT.supabase.co"
-VITE_SUPABASE_PUBLISHABLE_KEY = "YOUR_PUBLISHABLE_OR_ANON_KEY"
-SUPABASE_URL = "https://YOUR-PROJECT.supabase.co"
-SUPABASE_PUBLISHABLE_KEY = "YOUR_PUBLISHABLE_OR_ANON_KEY"
-# Secrets (never put these in [vars]):
+# Supabase's public URL and publishable key live in the committed
+# src/integrations/supabase/config.ts file, so deployments cannot remove them.
+# Do not add placeholder [vars] here: wrangler deploy can overwrite values
+# configured in the Cloudflare dashboard.
+# Server secrets (only if a server-only feature needs them):
 #   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY

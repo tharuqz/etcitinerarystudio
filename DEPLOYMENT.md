@@ -9,22 +9,19 @@ Target: Cloudflare Workers. No Lovable services are used or required.
 
 ```sh
 npm i            # or bun install
-cp .env.example .env
 npm run dev      # http://localhost:8080
 ```
 
-Fill `.env` with YOUR Supabase project values (Supabase dashboard → Project Settings → API):
+Open `src/integrations/supabase/config.ts` and replace the two placeholders with
+YOUR Supabase project values (Supabase dashboard → Project Settings → API):
 
-```
-VITE_SUPABASE_URL=https://<ref>.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=<anon / publishable key>
-VITE_SUPABASE_PROJECT_ID=<ref>
-SUPABASE_URL=https://<ref>.supabase.co
-SUPABASE_PUBLISHABLE_KEY=<anon / publishable key>
+```ts
+const SUPABASE_URL = 'https://<your-ref>.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = '<your anon or publishable key>';
 ```
 
-`VITE_*` values are public by design (protected by Row Level Security).
-Never put the service-role key in a `VITE_*` variable.
+These two values are public by design and protected by Row Level Security.
+Commit this file to GitHub. Never put the service-role key in it.
 
 ---
 
@@ -54,7 +51,8 @@ git remote add origin https://github.com/<you>/<repo>.git
 git push -u origin main
 ```
 
-`.env` is gitignored. `.env.example` is committed as the template.
+`.env` files are gitignored. Public browser configuration is committed in
+`src/integrations/supabase/config.ts` so it survives every deployment.
 
 ---
 
@@ -67,15 +65,13 @@ npx wrangler login
 npm run deploy        # = vite build && wrangler deploy
 ```
 
-Edit `wrangler.toml` first:
-- `name` — your worker name
-- `[vars]` — your Supabase URL + publishable key
+Edit the `name` in `wrangler.toml` if needed. Do not add placeholder Supabase
+values to its `[vars]` section: `wrangler deploy` replaces dashboard variables
+with values from that file.
 
-Important: `VITE_*` variables are inlined at **build** time. If you build in
-Cloudflare CI (Workers Builds / Pages) instead of locally, add
-`VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as **build**
-environment variables too — otherwise the browser bundle ships without them
-and every page throws "Missing Supabase environment variable(s)".
+The public Supabase configuration is compiled from the committed TypeScript
+file into both browser and server bundles. It does not depend on Cloudflare
+environment variables, so it cannot disappear after deployment.
 
 Runtime-only secrets:
 
@@ -89,8 +85,8 @@ Build output: `.output/public` (static assets) + `.output/server` (worker).
 
 ## 5. Troubleshooting
 
-- **"Missing Supabase environment variable(s)"** — the vars weren't present at
-  build time. Set them, rebuild, redeploy (a cached build will keep failing).
+- **"Supabase is not configured"** — replace both placeholders in
+  `src/integrations/supabase/config.ts`, commit, and redeploy with cache cleared.
 - **401 / RLS errors** — the migrations' policies expect an authenticated user;
   sign in first, or check the policies in the Supabase dashboard.
 - **Auth redirect loops** — Site URL / Redirect URLs not set for your domain.
