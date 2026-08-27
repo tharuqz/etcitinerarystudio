@@ -79,6 +79,35 @@ export function tourPeriod(start: string, end: string) {
 }
 
 /** e.g. "16 Nights / 17 Days" */
+/* ============================ Reference number ============================ */
+
+const REF_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+function randomLetter() {
+  const bytes = new Uint32Array(1);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else bytes[0] = Math.floor(Math.random() * 0xffffffff);
+  return REF_LETTERS[bytes[0]! % REF_LETTERS.length]!;
+}
+
+/** Pull the letter out of an existing reference so it stays stable per tour. */
+export function referenceLetter(reference: string): string | undefined {
+  const match = /^ETC-\d{4}([A-Z])\d{2}$/.exec(reference.trim().toUpperCase());
+  return match?.[1];
+}
+
+/**
+ * Automatic reference: start day + start year (2 digits) + random letter + start month.
+ * e.g. a tour starting 05 August 2026 → `ETC-0526K08`.
+ */
+export function generateReference(startDate: string, letter?: string): string {
+  const date = parseDate(startDate) ?? new Date();
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  const year = String(date.getUTCFullYear()).slice(-2);
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  return `ETC-${day}${year}${letter ?? randomLetter()}${month}`;
+}
+
 export function tourDuration(start: string, end: string) {
   const s = parseDate(start);
   const e = parseDate(end);
@@ -118,6 +147,33 @@ export function paginate<T>(items: T[]): T[][] {
   }
   return pages;
 }
+
+/** A saved, reusable day template. `id` is the cloud row id. */
+export type DayTemplate = Omit<Day, "id" | "dayNumber"> & { id: string; sortOrder: number };
+
+/** Suggested tour names offered in the Tour Name field. */
+export const TOUR_NAME_SUGGESTIONS: string[] = [
+  "Classic Sri Lanka Tour",
+  "Highlights of Sri Lanka",
+  "Sri Lanka Cultural Triangle Tour",
+  "Sri Lanka Wildlife & Safari Tour",
+  "Sri Lanka Beach & Culture Tour",
+  "Hill Country & Tea Trails Tour",
+  "Ancient Cities & Temples Tour",
+  "Honeymoon in Sri Lanka",
+  "Family Holiday in Sri Lanka",
+  "Ramayana Trail Tour",
+  "Buddhist Pilgrimage Tour",
+  "Ayurveda & Wellness Retreat",
+  "East Coast Beach Escape",
+  "South Coast Explorer",
+  "Sri Lanka Round Tour",
+  "Luxury Sri Lanka Escape",
+  "Adventure & Trekking Tour",
+  "Bird Watching Tour",
+  "Photography Tour of Sri Lanka",
+  "Short Stopover Tour",
+];
 
 export const DAY_LIBRARY: Omit<Day, "id" | "dayNumber">[] = [
   {
@@ -290,10 +346,11 @@ export function sampleItinerary(): Itinerary {
 }
 
 export function emptyItinerary(): Itinerary {
+  const reference = generateReference("");
   return {
     id: uid(),
     tourName: "New Tour Itinerary",
-    reference: "ETC-0000X1",
+    reference,
     subtitle: "",
     clientName: "",
     pax: "02 Adults",
@@ -302,7 +359,7 @@ export function emptyItinerary(): Itinerary {
     arrival: "To be advised",
     departure: "To be advised",
     days: [{ id: uid(), dayNumber: 1, title: "Arrival → Colombo", description: "", overnight: "Colombo" }],
-    invoice: defaultInvoice("ETC-0000X1"),
+    invoice: defaultInvoice(reference),
     updatedAt: Date.now(),
   };
 }
@@ -456,4 +513,45 @@ export function paginateInvoice(lines: InvoiceLine[]): InvoicePage[] {
   }
 
   return pages;
+}
+
+/**
+ * Maps an AI/hand-authored JSON payload onto the builder fields.
+ * Unknown or missing keys are simply skipped so partial files still work.
+ */
+export function itineraryFromImport(raw: Record<string, unknown>): Partial<Itinerary> {
+  const str = (v: unknown) => (typeof v === "string" ? v : typeof v === "number" ? String(v) : "");
+  const patch: Partial<Itinerary> = {};
+  const map: Array<[keyof Itinerary, unknown]> = [
+    ["reference", raw["reference"]],
+    ["tourName", raw["title"] ?? raw["tourName"]],
+    ["subtitle", raw["description"] ?? raw["subtitle"]],
+    ["pax", raw["pax"]],
+    ["clientName", raw["clientName"]],
+    ["arrival", raw["arrival"]],
+    ["departure", raw["departure"]],
+    ["startDate", raw["startDate"]],
+    ["endDate", raw["endDate"]],
+  ];
+  for (const [key, value] of map) {
+    const text = str(value);
+    if (text) (patch as Record<string, unknown>)[key] = text;
+  }
+
+  const days = raw["days"];
+  if (Array.isArray(days)) {
+    patch.days = days.map((entry, index) => {
+      const day = (entry ?? {}) as Record<string, unknown>;
+      return {
+        id: uid(),
+        dayNumber: Number(day["dayNumber"]) || index + 1,
+        title: str(day["title"]) || `Day ${index + 1}`,
+        description: str(day["description"]),
+        overnight: str(day["overnightLocation"] ?? day["overnight"]),
+      } satisfies Day;
+    });
+  }
+
+  patch.updatedAt = Date.now();
+  return patch;
 }

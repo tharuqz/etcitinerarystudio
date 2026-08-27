@@ -154,6 +154,10 @@
   --color-cream: var(--cream);
   --color-cream-deep: var(--cream-deep);
   --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
+  --color-shell: var(--shell);
+  --color-shell-soft: var(--shell-soft);
 }
 
 :root {
@@ -163,20 +167,61 @@
   --cream: oklch(0.975 0.012 85);
   --cream-deep: oklch(0.94 0.018 85);
   --ink: oklch(0.3 0.02 262);
+
+  /* App interface palette (documents keep navy + gold) */
+  --accent: oklch(0.66 0.115 195);
+  --accent-deep: oklch(0.55 0.105 200);
+  --shell: oklch(0.22 0.045 255);
+  --shell-soft: oklch(0.29 0.04 255);
 }
 
 body {
   font-family: var(--font-display);
 }
 
+/* ---------- App shell ---------- */
+
+.etc-shell {
+  background:
+    radial-gradient(115% 80% at 12% -10%, color-mix(in oklab, var(--accent) 26%, transparent), transparent 60%),
+    radial-gradient(90% 70% at 100% 0%, color-mix(in oklab, var(--gold) 16%, transparent), transparent 62%),
+    linear-gradient(180deg, var(--shell), var(--navy-deep));
+}
+
+.etc-topbar {
+  background: color-mix(in oklab, var(--shell) 88%, black);
+  border-bottom: 1px solid color-mix(in oklab, white 12%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.etc-panel {
+  background: color-mix(in oklab, white 96%, var(--cream));
+  border-right: 1px solid color-mix(in oklab, var(--navy) 12%, white);
+}
+
+.etc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: color-mix(in oklab, white 14%, transparent);
+  color: color-mix(in oklab, white 82%, var(--shell));
+  border: 1px solid color-mix(in oklab, white 16%, transparent);
+}
+
 /* ---------- Form + button primitives ---------- */
 
 .etc-input {
   width: 100%;
-  border: 1px solid var(--cream-deep);
-  border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--navy) 14%, white);
+  border-radius: 0.65rem;
   background: white;
-  padding: 0.5rem 0.7rem;
+  padding: 0.55rem 0.75rem;
   font-family: var(--font-display);
   font-size: 0.8125rem;
   color: var(--ink);
@@ -184,8 +229,8 @@ body {
 }
 .etc-input:focus {
   outline: none;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold) 22%, transparent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 20%, transparent);
 }
 .etc-input::placeholder {
   color: color-mix(in oklab, var(--ink) 45%, white);
@@ -202,55 +247,87 @@ textarea.etc-input {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: color-mix(in oklab, var(--navy) 65%, white);
+  color: color-mix(in oklab, var(--navy) 62%, white);
   margin-bottom: 0.3rem;
 }
 
 .etc-btn-primary {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  border-radius: 0.5rem;
-  background: var(--navy);
-  color: var(--cream);
-  padding: 0.5rem 0.9rem;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 0.65rem;
+  background: linear-gradient(180deg, var(--accent), var(--accent-deep));
+  color: white;
+  padding: 0.55rem 1rem;
   font-size: 0.8125rem;
-  font-weight: 600;
-  border: 1px solid var(--navy);
-  transition: background 0.15s ease, transform 0.1s ease;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 1px solid color-mix(in oklab, var(--accent-deep) 80%, black);
+  box-shadow: 0 8px 18px -10px color-mix(in oklab, var(--accent) 70%, transparent);
+  transition: filter 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
   cursor: pointer;
 }
 .etc-btn-primary:hover {
-  background: var(--navy-deep);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 22px -10px color-mix(in oklab, var(--accent) 80%, transparent);
 }
 .etc-btn-primary:active {
   transform: translateY(1px);
+}
+.etc-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .etc-btn-secondary {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  border-radius: 0.5rem;
-  background: white;
-  color: var(--navy);
-  padding: 0.5rem 0.9rem;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 0.65rem;
+  background: color-mix(in oklab, white 12%, transparent);
+  color: color-mix(in oklab, white 88%, var(--shell));
+  padding: 0.55rem 0.9rem;
   font-size: 0.8125rem;
   font-weight: 600;
-  border: 1px solid var(--cream-deep);
-  transition: border-color 0.15s ease, background 0.15s ease;
+  border: 1px solid color-mix(in oklab, white 18%, transparent);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   cursor: pointer;
 }
 .etc-btn-secondary:hover {
-  border-color: var(--gold);
-  background: color-mix(in oklab, var(--gold) 10%, white);
+  background: color-mix(in oklab, white 20%, transparent);
+  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+  color: white;
+}
+
+/* Light-surface variant for panels and cards */
+.etc-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 0.65rem;
+  background: white;
+  color: var(--navy);
+  padding: 0.5rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 1px solid color-mix(in oklab, var(--navy) 14%, white);
+  transition: border-color 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+}
+.etc-btn-ghost:hover {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 8%, white);
 }
 
 .etc-card {
   background: white;
-  border: 1px solid var(--cream-deep);
-  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--navy) 10%, white);
+  border-radius: 1rem;
   padding: 1rem;
+  box-shadow: 0 12px 28px -24px color-mix(in oklab, var(--navy) 60%, transparent);
 }
 
 .etc-section-title {
@@ -764,7 +841,97 @@ textarea.etc-input {
     page-break-after: auto;
     break-after: auto;
   }
+  .etc-sign-page {
+    width: 297mm !important;
+    height: 210mm !important;
+  }
 }
+
+/* ============================= Welcome Sign ============================= */
+
+/* Landscape A4 placard. Named page keeps the portrait documents untouched. */
+@page sign {
+  size: A4 landscape;
+  margin: 0;
+}
+
+/* Exact colour of the company logo artwork */
+.etc-sign-page {
+  --logo-blue: #152c5b;
+  width: 297mm;
+  height: 210mm;
+  page: sign;
+}
+
+.etc-sign-inner {
+  position: absolute;
+  inset: 0;
+  padding: 10mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5mm;
+  text-align: center;
+}
+
+/* Logo-blue double border framing the placard, fitted to the page edges */
+.etc-sign-frame {
+  position: absolute;
+  inset: 0;
+  border: 2.4mm solid var(--logo-blue);
+  border-radius: 0;
+  pointer-events: none;
+}
+.etc-sign-frame::after {
+  content: "";
+  position: absolute;
+  inset: 2.2mm;
+  border: 0.5mm solid var(--logo-blue);
+  border-radius: 0;
+}
+
+.etc-sign-logo {
+  width: auto;
+  height: 46mm;
+  max-width: 160mm;
+  object-fit: contain;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
+  -ms-interpolation-mode: bicubic;
+}
+
+.etc-sign-rule {
+  width: 70mm;
+  height: 0.9mm;
+  border-radius: 999px;
+  background: linear-gradient(to right, transparent, var(--logo-blue), transparent);
+}
+
+.etc-sign-eyebrow {
+  font-family: var(--font-display);
+  font-size: 12pt;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--logo-blue);
+  background: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.etc-sign-name {
+  font-family: var(--font-display);
+  font-size: 104pt;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--logo-blue);
+  max-width: 250mm;
+  text-wrap: balance;
+}
+
 
 /* ============================= A4 Invoice ============================= */
 
@@ -1046,31 +1213,33 @@ textarea.etc-input {
 /* Builder view toggle */
 .etc-toggle {
   display: inline-flex;
-  padding: 0.2rem;
-  border-radius: 0.6rem;
-  background: color-mix(in oklab, var(--cream) 18%, var(--navy));
-  border: 1px solid color-mix(in oklab, var(--cream) 26%, var(--navy));
+  padding: 0.22rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, white 10%, transparent);
+  border: 1px solid color-mix(in oklab, white 16%, transparent);
   gap: 0.2rem;
 }
 .etc-toggle-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.35rem 0.75rem;
-  border-radius: 0.45rem;
+  padding: 0.38rem 0.8rem;
+  border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: color-mix(in oklab, var(--cream) 78%, var(--navy));
+  letter-spacing: 0.03em;
+  color: color-mix(in oklab, white 72%, var(--shell));
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 .etc-toggle-btn:hover {
-  color: var(--cream);
+  color: white;
+  background: color-mix(in oklab, white 10%, transparent);
 }
 .etc-toggle-btn[data-active="true"] {
-  background: var(--gold);
-  color: var(--navy-deep);
+  background: white;
+  color: var(--shell);
+  box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.5);
 }
 
 .inv-summary--no-terms {
