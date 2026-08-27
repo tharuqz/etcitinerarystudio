@@ -1,0 +1,15 @@
+name = "ettc-itinerary-studio"
+main = ".output/server/index.mjs"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = ".output/public"
+binding = "ASSETS"
+
+# Supabase's public URL and publishable key live in the committed
+# src/integrations/supabase/config.ts file, so deployments cannot remove them.
+# Do not add placeholder [vars] here: wrangler deploy can overwrite values
+# configured in the Cloudflare dashboard.
+# Server secrets (only if a server-only feature needs them):
+#   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
